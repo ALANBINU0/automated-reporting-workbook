@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Workbook - Automated Reporting System</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body class="dark-theme">
+    <!-- Main App Layout -->
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i data-lucide="layers" class="brand-icon"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>Antigravity</h1>
+                    <span>Workbook Engine</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-tab="workbook">
+                    <i data-lucide="table"></i>
+                    <span>Workbook Grid</span>
+                </button>
+                <button class="nav-btn" data-tab="analysis">
+                    <i data-lucide="sigma"></i>
+                    <span>Data Analysis</span>
+                </button>
+                <button class="nav-btn" data-tab="charts">
+                    <i data-lucide="bar-chart-3"></i>
+                    <span>Visualizations</span>
+                </button>
+                <button class="nav-btn" data-tab="reports">
+                    <i data-lucide="file-text"></i>
+                    <span>Report Compiler</span>
+                </button>
+                <button class="nav-btn" data-tab="automation">
+                    <i data-lucide="play-circle"></i>
+                    <span>Automation</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="footer-btn" title="Toggle Theme">
+                    <i data-lucide="sun"></i>
+                    <span>Light Mode</span>
+                </button>
+                <div class="user-profile">
+                    <div class="profile-avatar">AG</div>
+                    <div class="profile-info">
+                        <span class="profile-name">Workspace Host</span>
+                        <span class="profile-role">Administrator</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Viewport -->
+        <main class="app-main">
+            <!-- Header Bar -->
+            <header class="app-header">
+                <div class="header-left">
+                    <h2 id="current-tab-title">Dashboard</h2>
+                    <p id="current-tab-subtitle">Overview of workbook metrics and visual reports.</p>
+                </div>
+                <div class="header-right">
+                    <div class="dataset-selector-wrapper">
+                        <label for="dataset-select"><i data-lucide="database" class="small-icon"></i> Active Set:</label>
+                        <select id="dataset-select" class="styled-select">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <button id="import-btn-shortcut" class="btn btn-secondary">
+                        <i data-lucide="upload"></i> Import CSV
+                    </button>
+                    <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                </div>
+            </header>
+
+            <!-- Scrollable Page Wrapper -->
+            <div class="viewport-content">
+                
+                <!-- 1. DASHBOARD PAGE -->
+                <section id="page-dashboard" class="page-section active">
+                    <!-- Stats Cards Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card animate-fade-in">
+                            <div class="stat-icon-wrapper blue">
+                                <i data-lucide="rows"></i>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-label">Total Rows</span>
+                                <h3 id="stat-total-rows">0</h3>
+                                <span class="stat-trend neutral">Active working set</span>
+                            </div>
+                        </div>
+                        <div class="stat-card animate-fade-in" style="animation-delay: 0.1s;">
+                            <div class="stat-icon-wrapper purple">
+                                <i data-lucide="hash"></i>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-label">Total Columns</span>
+                                <h3 id="stat-total-cols">0</h3>
+                                <span class="stat-trend positive" id="stat-added-cols">+0 calculated</span>
+                            </div>
+                        </div>
+                        <div class="stat-card animate-fade-in" style="animation-delay: 0.2s;">
+                            <div class="stat-icon-wrapper green">
+                                <i data-lucide="line-chart"></i>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-label">Compiled Charts</span>
+                                <h3 id="stat-total-charts">0</h3>
+                                <span class="stat-trend neutral">Interactive modules</span>
+                            </div>
+                        </div>
+                        <div class="stat-card animate-fade-in" style="animation-delay: 0.3s;">
+                            <div class="stat-icon-wrapper red">
+                                <i data-lucide="zap"></i>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-label">Automation Pipelines</span>
+                                <h3 id="stat-total-pipelines">1 Active</h3>
+                                <span class="stat-trend positive">Ready to run</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Dashboard Main Grid -->
+                    <div class="dashboard-layout-grid">
+                        <!-- Left Panel: Dataset Overview -->
+                        <div class="dashboard-panel card glass animate-fade-in" style="animation-delay: 0.2s;">
+                            <div class="panel-header">
+                                <h3><i data-lucide="file-spreadsheet"></i> Dataset Summary</h3>
+                                <span class="badge" id="dashboard-dataset-name">Sample Dataset</span>
+                            </div>
+                            <div class="panel-body">
+                                <div class="dataset-metadata">
+                                    <div class="meta-item">
+                                        <span class="meta-label">File Name</span>
+                                        <span class="meta-val" id="meta-filename">sales_performance_q2.csv</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <span class="meta-label">Column Headers</span>
+                                        <div class="meta-val-tags" id="meta-headers-tags">
+                                            <!-- Dynamically generated tags -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="grid-mini-preview">
+                                    <h4>Workbook Snapshot</h4>
+                                    <div class="table-container mini-table">
+                                        <table id="mini-table-element">
+                                            <thead><!-- Dynamic --></thead>
+                                            <tbody><!-- Dynamic --></tbody>
+                                        </table>
+                                    </div>
+                                    <button class="btn-text" id="view-all-rows-btn">View full grid &rarr;</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Activity & Automation Runner -->
+                        <div class="dashboard-panel card glass animate-fade-in" style="animation-delay: 0.3s;">
+                            <div class="panel-header">
+                                <h3><i data-lucide="zap"></i> Automated Macro Trigger</h3>
+                            </div>
+                            <div class="panel-body">
+                                <div class="dashboard-automation-run">
+                                    <p class="panel-description">Instantly apply clean-up, filters, calculations, and generate a printable PDF report for the active dataset.</p>
+                                    <div class="macro-card">
+                                        <div class="macro-info">
+                                            <span class="macro-name">Standard Q2 Sales Audit & Report</span>
+                                            <span class="macro-steps">5 operations • Auto-compiles PDF</span>
+                                        </div>
+                                        <button class="btn btn-primary" id="dashboard-run-macro-btn">
+                                            <i data-lucide="play"></i> Run Macro
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="recent-reports">
+                                    <h4>Saved Custom Visualizations</h4>
+                                    <div class="dashboard-charts-scroll" id="dashboard-charts-gallery">
+                                        <div class="no-data-placeholder">
+                                            <i data-lucide="image"></i>
+                                            <p>No charts built yet. Head to Visualizations tab.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. WORKBOOK GRID PAGE -->
+                <section id="page-workbook" class="page-section">
+                    <div class="toolbar card glass">
+                        <div class="toolbar-left">
+                            <button id="toolbar-add-row" class="btn btn-secondary btn-sm">
+                                <i data-lucide="plus"></i> Add Row
+                            </button>
+                            <button id="toolbar-add-col" class="btn btn-secondary btn-sm">
+                                <i data-lucide="columns"></i> Add Column
+                            </button>
+                            <button id="toolbar-delete-col" class="btn btn-danger-outline btn-sm">
+                                <i data-lucide="trash-2"></i> Delete Column
+                            </button>
+                        </div>
+                        <div class="toolbar-right">
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="grid-search" placeholder="Search workbook...">
+                            </div>
+                            <button id="export-csv-btn" class="btn btn-secondary btn-sm">
+                                <i data-lucide="download"></i> CSV
+                            </button>
+                            <button id="export-json-btn" class="btn btn-secondary btn-sm">
+                                <i data-lucide="download"></i> JSON
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid-card card glass">
+                        <div class="table-container full-grid">
+                            <table id="main-grid-element">
+                                <thead><!-- Dynamic --></thead>
+                                <tbody><!-- Dynamic --></tbody>
+                            </table>
+                        </div>
+                        <div class="grid-pagination">
+                            <div class="pagination-left">
+                                <span id="pagination-info">Showing 0 to 0 of 0 rows</span>
+                                <select id="pagination-size" class="styled-select btn-sm">
+                                    <option value="15">15 rows / page</option>
+                                    <option value="30" selected>30 rows / page</option>
+                                    <option value="50">50 rows / page</option>
+                                    <option value="100">100 rows / page</option>
+                                </select>
+                            </div>
+                            <div class="pagination-right">
+                                <button id="pagination-prev" class="btn btn-icon" disabled><i data-lucide="chevron-left"></i></button>
+                                <div class="pagination-pages" id="pagination-pages-container">
+                                    <!-- Dynamic page numbers -->
+                                </div>
+                                <button id="pagination-next" class="btn btn-icon" disabled><i data-lucide="chevron-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. DATA ANALYSIS PAGE -->
+                <section id="page-analysis" class="page-section">
+                    <div class="analysis-grid">
+                        <!-- Left Panel: Calculations & Operations -->
+                        <div class="analysis-card card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="plus-circle"></i> Column Calculator</h3>
+                                <p class="card-subtitle">Define formulas to evaluate values row-by-row</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="formula-group">
+                                    <label for="formula-col-name">New Column Name</label>
+                                    <input type="text" id="formula-col-name" placeholder="e.g. ProfitMargin" class="styled-input">
+                                </div>
+                                <div class="formula-group">
+                                    <label for="formula-expression">Formula Expression</label>
+                                    <div class="formula-editor-wrapper">
+                                        <textarea id="formula-expression" placeholder="e.g. [Revenue] - [Cost]  OR  [Price] * [Quantity] * 1.15" class="styled-textarea code-font"></textarea>
+                                    </div>
+                                    <span class="input-helper">Reference other columns using square brackets: <code>[ColumnName]</code>. You can write standard Javascript operators (+, -, *, /, Math.round(), conditions).</span>
+                                </div>
+                                <div class="formula-helper-tags">
+                                    <h4>Available Numerical Columns (click to insert):</h4>
+                                    <div class="helper-tags-container" id="formula-columns-helper">
+                                        <!-- Populated dynamically -->
+                                    </div>
+                                </div>
+                                <button id="apply-formula-btn" class="btn btn-primary btn-block">
+                                    <i data-lucide="play"></i> Evaluate Column Formula
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Data Filters -->
+                        <div class="analysis-card card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="filter"></i> Dataset Filter Rules</h3>
+                                <p class="card-subtitle">Isolate data matching specific query filters</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="filters-builder" id="filters-builder-list">
+                                    <!-- Dynamic filter rules -->
+                                </div>
+                                <div class="filters-actions">
+                                    <button id="add-filter-rule-btn" class="btn btn-secondary btn-sm">
+                                        <i data-lucide="plus"></i> Add Rule
+                                    </button>
+                                    <div class="filters-run-buttons">
+                                        <button id="clear-filters-btn" class="btn btn-danger-outline btn-sm">Reset</button>
+                                        <button id="apply-filters-btn" class="btn btn-primary btn-sm">Apply Filters</button>
+                                    </div>
+                                </div>
+                                <div class="filter-results-status" id="filter-results-info">
+                                    No filters applied (showing 100% of data).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Full Width: Group By & Aggregation -->
+                    <div class="aggregation-card card glass">
+                        <div class="card-header">
+                            <h3><i data-lucide="combine"></i> Group By & Aggregation (Pivot Summary)</h3>
+                            <p class="card-subtitle">Aggregate values by grouping categorical columns.</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="aggregator-config">
+                                <div class="agg-config-item">
+                                    <label for="agg-group-col">Group By Column</label>
+                                    <select id="agg-group-col" class="styled-select">
+                                        <!-- Categorical headers -->
+                                    </select>
+                                </div>
+                                <div class="agg-config-item">
+                                    <label for="agg-target-col">Aggregate Column</label>
+                                    <select id="agg-target-col" class="styled-select">
+                                        <!-- Numerical headers -->
+                                    </select>
+                                </div>
+                                <div class="agg-config-item">
+                                    <label for="agg-operation">Operation</label>
+                                    <select id="agg-operation" class="styled-select">
+                                        <option value="SUM">SUM</option>
+                                        <option value="AVG">AVERAGE</option>
+                                        <option value="COUNT">COUNT</option>
+                                        <option value="MAX">MAXIMUM</option>
+                                        <option value="MIN">MINIMUM</option>
+                                    </select>
+                                </div>
+                                <div class="agg-config-action">
+                                    <label>&nbsp;</label>
+                                    <button id="run-aggregation-btn" class="btn btn-secondary">
+                                        <i data-lucide="shuffle"></i> Aggregate
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="agg-results-area" id="agg-results-container" style="display: none;">
+                                <h4>Aggregation Preview</h4>
+                                <div class="table-container mini-table">
+                                    <table id="agg-results-table">
+                                        <thead>
+                                            <tr>
+                                                <th id="agg-header-group">Group</th>
+                                                <th id="agg-header-val">Result</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Dynamic rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="agg-export-buttons">
+                                    <button id="agg-sheet-export-btn" class="btn btn-primary btn-sm">
+                                        <i data-lucide="copy"></i> Convert to New Workbook Sheet
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. VISUALIZATIONS PAGE -->
+                <section id="page-charts" class="page-section">
+                    <div class="charts-page-layout">
+                        <!-- Config Sidebar -->
+                        <div class="charts-config-panel card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="sliders"></i> Chart Designer</h3>
+                                <p class="card-subtitle">Select options to visualize your active sheet</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-field">
+                                    <label for="chart-title-input">Chart Title</label>
+                                    <input type="text" id="chart-title-input" class="styled-input" placeholder="e.g. Sales by Product Category">
+                                </div>
+                                <div class="chart-field">
+                                    <label for="chart-type-select">Chart Type</label>
+                                    <select id="chart-type-select" class="styled-select">
+                                        <option value="bar">Bar Chart (Vertical)</option>
+                                        <option value="horizontalBar">Bar Chart (Horizontal)</option>
+                                        <option value="line">Line Chart</option>
+                                        <option value="pie">Pie Chart</option>
+                                        <option value="doughnut">Doughnut Chart</option>
+                                    </select>
+                                </div>
+                                <div class="chart-field">
+                                    <label for="chart-label-col">Labels Column (X-Axis / Category)</label>
+                                    <select id="chart-label-col" class="styled-select">
+                                        <!-- Column options -->
+                                    </select>
+                                </div>
+                                <div class="chart-field">
+                                    <label for="chart-value-col">Values Column (Y-Axis / Numbers)</label>
+                                    <select id="chart-value-col" class="styled-select">
+                                        <!-- Column options -->
+                                    </select>
+                                </div>
+                                <div class="chart-field">
+                                    <label for="chart-color-theme">Color Theme Accent</label>
+                                    <select id="chart-color-theme" class="styled-select">
+                                        <option value="indigo">Indigo Glow (Default)</option>
+                                        <option value="cyan">Teal Breeze</option>
+                                        <option value="sunset">Sunset Orange</option>
+                                        <option value="emerald">Emerald Meadow</option>
+                                        <option value="multi">Multi-Color Palette</option>
+                                    </select>
+                                </div>
+                                <div class="chart-actions">
+                                    <button id="render-chart-preview-btn" class="btn btn-secondary btn-block">
+                                        <i data-lucide="refresh-cw"></i> Update Preview
+                                    </button>
+                                    <button id="save-chart-btn" class="btn btn-primary btn-block">
+                                        <i data-lucide="plus"></i> Save to Report Catalog
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preview Workspace -->
+                        <div class="charts-workspace-panel">
+                            <div class="chart-canvas-wrapper card glass">
+                                <div class="canvas-header">
+                                    <span class="pulse-indicator"></span>
+                                    <h4 id="workspace-chart-title">Visual Workspace Preview</h4>
+                                </div>
+                                <div class="canvas-container">
+                                    <canvas id="workspace-chart-canvas"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Saved Charts Grid -->
+                            <div class="saved-charts-panel card glass">
+                                <div class="card-header">
+                                    <h3>Saved Visualizations Catalog</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="saved-charts-grid" id="saved-charts-gallery-list">
+                                        <div class="no-data-placeholder">
+                                            <i data-lucide="bar-chart-2"></i>
+                                            <p>No saved charts yet. Configure the details on the left and click "Save to Report Catalog".</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. REPORT COMPILER PAGE -->
+                <section id="page-reports" class="page-section">
+                    <div class="reports-page-layout">
+                        <!-- Compiler Panel -->
+                        <div class="reports-compiler-config card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="edit-3"></i> Report Sections</h3>
+                                <p class="card-subtitle">Compile and structure components for printing</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="report-field">
+                                    <label for="report-title-input">Document Title</label>
+                                    <input type="text" id="report-title-input" class="styled-input" value="Business Analytics Report">
+                                </div>
+                                <div class="report-field">
+                                    <label for="report-subtitle-input">Document Subtitle</label>
+                                    <input type="text" id="report-subtitle-input" class="styled-input" value="Performance summary and workbook indicators">
+                                </div>
+                                <div class="report-field">
+                                    <label for="report-summary-text">Summary Narrative (Markdown allowed)</label>
+                                    <textarea id="report-summary-text" class="styled-textarea" placeholder="Provide context, findings, and highlights from your analysis..."></textarea>
+                                </div>
+                                <div class="report-field">
+                                    <label>Add Visual Elements</label>
+                                    <div class="checklist-box" id="report-charts-selection-list">
+                                        <!-- Dynamically listed checkable saved charts -->
+                                        <div class="checklist-empty">No saved charts available.</div>
+                                    </div>
+                                </div>
+                                <div class="report-field">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="report-include-table" checked>
+                                        <span>Include summary data table (aggregated overview)</span>
+                                    </label>
+                                </div>
+                                <button id="update-report-preview-btn" class="btn btn-secondary btn-block">
+                                    <i data-lucide="refresh-cw"></i> Update Document Preview
+                                </button>
+                                <button id="export-pdf-btn" class="btn btn-primary btn-block">
+                                    <i data-lucide="printer"></i> Print / Save as PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Document A4 Preview Canvas -->
+                        <div class="reports-preview-workspace">
+                            <div class="a4-sheet-container">
+                                <div class="a4-sheet" id="printable-report-card">
+                                    <!-- A4 Paper Layout Content -->
+                                    <header class="report-paper-header">
+                                        <div class="report-header-line">
+                                            <span class="report-org-logo"><i data-lucide="layers"></i> Antigravity Reports</span>
+                                            <span class="report-date-tag" id="report-date-now">2026-06-10</span>
+                                        </div>
+                                        <h1 id="paper-title">Business Analytics Report</h1>
+                                        <p id="paper-subtitle" class="report-lead">Performance summary and workbook indicators</p>
+                                    </header>
+                                    
+                                    <section class="report-paper-section">
+                                        <h3>I. Executive Summary</h3>
+                                        <div id="paper-summary-content" class="report-narrative-content">
+                                            <p>No narrative text provided yet. Edit the summary on the left to add a custom introduction.</p>
+                                        </div>
+                                    </section>
+
+                                    <section class="report-paper-section" id="paper-charts-section" style="display: none;">
+                                        <h3>II. Visual Analysis</h3>
+                                        <div class="paper-charts-flex" id="paper-charts-render-area">
+                                            <!-- Selected charts cloned here as images or custom redraws -->
+                                        </div>
+                                    </section>
+
+                                    <section class="report-paper-section" id="paper-table-section">
+                                        <h3>III. Data Records Overview</h3>
+                                        <div class="table-container report-paper-table-container">
+                                            <table id="paper-data-table">
+                                                <thead><!-- Dynamic --></thead>
+                                                <tbody><!-- Dynamic --></tbody>
+                                            </table>
+                                        </div>
+                                        <span class="report-table-footer" id="paper-table-records-count">Showing top 15 rows of active set.</span>
+                                    </section>
+
+                                    <footer class="report-paper-footer">
+                                        <span>Generated via Antigravity Automated Reporting Engine</span>
+                                        <span class="page-num-counter">Page 1 of 1</span>
+                                    </footer>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. AUTOMATION PAGE -->
+                <section id="page-automation" class="page-section">
+                    <div class="automation-layout">
+                        <!-- Pipeline Creator -->
+                        <div class="automation-sidebar card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="git-commit"></i> Workflow Builder</h3>
+                                <p class="card-subtitle">Sequence actions to process data automatically</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="step-picker">
+                                    <h4>Add Operation Step:</h4>
+                                    <div class="step-buttons">
+                                        <button class="btn btn-secondary btn-sm btn-block" data-step-type="load">
+                                            <i data-lucide="plus"></i> 1. Load Dataset
+                                        </button>
+                                        <button class="btn btn-secondary btn-sm btn-block" data-step-type="filter">
+                                            <i data-lucide="plus"></i> 2. Filter Rows
+                                        </button>
+                                        <button class="btn btn-secondary btn-sm btn-block" data-step-type="formula">
+                                            <i data-lucide="plus"></i> 3. Add Calculated Column
+                                        </button>
+                                        <button class="btn btn-secondary btn-sm btn-block" data-step-type="aggregate">
+                                            <i data-lucide="plus"></i> 4. Aggregate/Group By
+                                        </button>
+                                        <button class="btn btn-secondary btn-sm btn-block" data-step-type="report">
+                                            <i data-lucide="plus"></i> 5. Export Report Document
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="automation-controls">
+                                    <button id="run-pipeline-btn" class="btn btn-primary btn-block">
+                                        <i data-lucide="play-circle"></i> Execute Active Pipeline
+                                    </button>
+                                    <button id="reset-pipeline-btn" class="btn btn-danger-outline btn-block">
+                                        <i data-lucide="rotate-ccw"></i> Reset Sequence
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pipeline Workspace -->
+                        <div class="automation-main-workspace">
+                            <!-- Visual Sequence Flow -->
+                            <div class="pipeline-flow-card card glass">
+                                <div class="card-header">
+                                    <h3>Active Automation Sequence</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="pipeline-steps-timeline" id="pipeline-steps-container">
+                                        <!-- Dynamic step cards -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Execution Terminal / Logs -->
+                            <div class="pipeline-logs-card card glass">
+                                <div class="card-header">
+                                    <h3><i data-lucide="terminal"></i> Pipeline Execution Console</h3>
+                                    <button class="btn-text btn-sm" id="clear-logs-btn">Clear Logs</button>
+                                </div>
+                                <div class="card-body console-body">
+                                    <pre id="automation-console-logs">[System Info] Console loaded. Ready for automation instructions...</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Add Column Modal -->
+    <div class="modal-overlay" id="add-col-modal">
+        <div class="modal card glass">
+            <div class="modal-header">
+                <h3>Add New Column</h3>
+                <button class="btn-icon modal-close"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="modal-col-name">Column Name</label>
+                    <input type="text" id="modal-col-name" class="styled-input" placeholder="e.g. Regions">
+                </div>
+                <div class="form-group">
+                    <label for="modal-col-type">Data Type</label>
+                    <select id="modal-col-type" class="styled-select">
+                        <option value="text">Text / String</option>
+                        <option value="number">Numeric</option>
+                        <option value="date">Date</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="modal-col-default">Default Value (Optional)</label>
+                    <input type="text" id="modal-col-default" class="styled-input" placeholder="e.g. NA or 0">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Cancel</button>
+                <button id="modal-col-save-btn" class="btn btn-primary">Add Column</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Coordination Scripts -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
